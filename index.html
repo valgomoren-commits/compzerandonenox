@@ -355,7 +355,24 @@
             margin: 10px;
         }
         
-    </style>
+    #volume-control-container {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px; 
+    margin-right: 15px;
+    z-index: 1000;
+}
+
+#volume-slider {
+    width: 80px; 
+    height: 10px;
+}
+
+#volume-control-container label {
+    font-size: 1.2em; 
+    cursor: pointer;
+}
+</style>
 </head>
 <body>
     <div class="game-title">Zerando</div> 
@@ -400,7 +417,10 @@
             <span style="margin-left: 15px; margin-right: 5px; font-weight: bold; font-size: 0.9em;">JOGAR COM:</span>
             <span id="player-select-buttons-inline">
                 </span>
-            
+            <div id="volume-control-container">
+    <label for="volume-slider">🔊</label>
+    <input type="range" id="volume-slider" min="0" max="1" step="0.1" value="1">
+</div>
             <button id="tutorial-button" style="margin-left: 15px;">TUTORIAL</button>
         </div>
         
@@ -446,6 +466,9 @@
         let isGameOver = false;
         let isPaused = false; 
         let playerScore = 0;
+let backgroundMusic;
+let soundEffect1;
+let soundEffect2;
         let playerValue = 0; 
         let gameTime = 0;
         let level = 1;
@@ -505,7 +528,7 @@ const levelMusicArray = [
         const musicPaused = document.getElementById('musica-pausado');
 
         function initializeAudio() {
-            const manager = document.getElementById('audio-manager');
+            manager = document.getElementById('audio-manager');
             manager.querySelectorAll('audio').forEach(audio => {
                 audioElements[audio.id] = audio;
             });
@@ -1806,7 +1829,16 @@ const oldPlayerScore = playerScore;
                 playerSelectButtonsContainer.appendChild(button);
             }
             updatePlayerSelectButtonActiveState();
+        }function updateVolume() {
+    const volumeSlider = document.getElementById('volume-slider');
+    const newVolume = parseFloat(volumeSlider.value); 
+
+    for (const id in audioElements) {
+        if (audioElements.hasOwnProperty(id)) {
+            audioElements[id].volume = newVolume;
         }
+    }
+}
 
         // --- INICIALIZAÇÃO E CONTROLES DE INTERFACE (CORREÇÃO DE ÁUDIO INCLUÍDA) ---
         window.onload = () => {
@@ -1840,7 +1872,7 @@ const oldPlayerScore = playerScore;
              // ADICIONA LISTENERS para desbloquear o áudio no primeiro clique/tecla (Corrigindo o AutoPlay)
              document.addEventListener('click', unlockAudio, { once: true });
              document.addEventListener('keydown', unlockAudio, { once: true });
-             
+             document.getElementById('volume-slider').addEventListener('input', updateVolume);
              selectPlayerCount(1);
         };
         
